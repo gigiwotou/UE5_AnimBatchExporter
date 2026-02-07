@@ -1,0 +1,83 @@
+# Unreal Engine 4.27+
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+*.sln
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+
+# Visual Studio
+.vs/
+
+# Windows
+Thumbs.db
+
+# Mac
+.DS_Store
+
+# Linux
+*~
+
+# Build outputs
+*.dll
+*.lib
+*.exp
+*.pdb
+*.ilk
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# Editor
+*.umap
+*.uasset
+
+# Other
+*.log
+*.bak
+*.backup
+*.cache
+*.tmp
+*.temp
+
+# Packaging
+Packaged/
+
+# Testing
+TestResults/
+
+# Documentation
+Documentation/
+
+# Third-party libraries
+ThirdParty/
+
+# Local settings
+LocalSettings.ini
+
+# Perforce
+*.p4ignore
+*.p4config
+
+# Git
+.git/
+
+# SVN
+.svn/
+
+# Mercurial
+.hg/
+
+# Bazaar
+.bzr/
+
+# Other version control
+CVS/
+RCS/
+SCCS/
