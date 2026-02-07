@@ -37,7 +37,7 @@ Thumbs.db
 
 # Editor
 *.umap
-*.uasset
+#*.uasset
 
 # Other
 *.log
