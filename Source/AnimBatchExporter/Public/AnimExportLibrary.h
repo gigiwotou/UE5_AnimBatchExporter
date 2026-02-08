@@ -13,7 +13,7 @@ struct FAnimClipRange {
 	UPROPERTY(EditAnywhere, BlueprintReadWrite) FString ClipName;
 };
 
-UCLASS(){
+UCLASS()
 class ANIMBATCHEXPORTER_API UAnimExportLibrary : public UBlueprintFunctionLibrary 
 {
 

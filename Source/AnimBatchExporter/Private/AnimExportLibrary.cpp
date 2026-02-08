@@ -9,10 +9,14 @@ void UAnimExportLibrary::BatchExportAnimClips(UAnimSequence* SourceAnim, USkelet
 
     IAssetTools& AssetTools = FModuleManager::LoadModuleChecked<FAssetToolsModule>("AssetTools").Get();
     const FFrameRate FrameRate = SourceAnim->GetSamplingFrameRate();
+
+    // 获取最新的数据模型接口
     const IAnimationDataModel* SourceModel = SourceAnim->GetDataModel();
+    if (!SourceModel) return;
 
     for (const FAnimClipRange& Range : FrameRanges)
     {
+        // 1. 创建资产
         UAnimSequenceFactory* Factory = NewObject<UAnimSequenceFactory>();
         Factory->TargetSkeleton = Skeleton;
 
@@ -21,34 +25,53 @@ void UAnimExportLibrary::BatchExportAnimClips(UAnimSequence* SourceAnim, USkelet
         if (!NewAnim) continue;
 
         IAnimationDataController& Controller = NewAnim->GetController();
-        Controller.OpenBracket(FText::FromString("Exporting Clip"));
+        Controller.OpenBracket(FText::FromString("Batch Exporting Clip"));
         Controller.InitializeModel();
         Controller.SetFrameRate(FrameRate);
 
-        TArray<FName> BoneTrackNames;
-        SourceModel->GetBoneTrackNames(BoneTrackNames);
+        // 2. 最新 API：直接获取所有骨骼动画轨道数组
+        const TArray<FBoneAnimationTrack>& AllTracks = SourceModel->GetBoneAnimationTracks();
 
-        for (const FName& BoneName : BoneTrackNames)
+        for (const FBoneAnimationTrack& SourceTrack : AllTracks)
         {
-            TArray<FVector3f> P; TArray<FQuat4f> R; TArray<FVector3f> S;
-            SourceModel->GetBoneTrackData(BoneName, P, R, S);
+            FName BoneName = SourceTrack.Name;
+
+            // 提取源轨道的 Raw 数据（包含 Pos, Rot, Scale）
+            const TArray<FVector3f>& PosKeys = SourceTrack.InternalTrackData.PosKeys;
+            const TArray<FQuat4f>& RotKeys = SourceTrack.InternalTrackData.RotKeys;
+            const TArray<FVector3f>& ScaleKeys = SourceTrack.InternalTrackData.ScaleKeys;
 
             TArray<FVector3f> CP; TArray<FQuat4f> CR; TArray<FVector3f> CS;
+
+            // 3. 裁剪数据 (Range.StartFrame 到 Range.EndFrame)
             for (int32 i = Range.StartFrame; i <= Range.EndFrame; ++i)
             {
-                if (P.IsValidIndex(i)) { CP.Add(P[i]); CR.Add(R[i]); CS.Add(S[i]); }
+                if (PosKeys.IsValidIndex(i))
+                {
+                    CP.Add(PosKeys[i]);
+                    CR.Add(RotKeys[i]);
+                    CS.Add(ScaleKeys[i]);
+                }
             }
 
-            Controller.AddBoneCurve(BoneName);
-            Controller.SetBoneTrackKeys(BoneName, CP, CR, CS);
+            // 4. 通过 Controller 将裁剪后的数据注入新资源
+            if (CP.Num() > 0)
+            {
+                Controller.AddBoneCurve(BoneName);
+                Controller.SetBoneTrackKeys(BoneName, CP, CR, CS);
+            }
         }
 
-        double Dur = (double)(Range.EndFrame - Range.StartFrame) / FrameRate.AsDecimal();
-        Controller.SetPlayLength(Dur);
+        // 5. 设置逻辑时长与刷新
+        double NewDur = (double)(Range.EndFrame - Range.StartFrame) / FrameRate.AsDecimal();
+        Controller.SetPlayLength(FMath::Max(0.001, NewDur));
+
+        // 触发数据同步与模型更新
         Controller.NotifyPopulated();
         Controller.CloseBracket();
 
         NewAnim->Modify();
         NewAnim->PostEditChange();
     }
+    
 }
