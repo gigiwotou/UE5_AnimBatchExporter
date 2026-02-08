@@ -7,14 +7,14 @@ public class AnimBatchExporter : ModuleRules
     {
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 
-        PublicDependencyModuleNames.AddRange(new string[]
-        {
-            "Core", "CoreUObject", "Engine", "InputCore"
-        });
+        PublicDependencyModuleNames.AddRange(
+            new string[]
+            {
+                "Core", "CoreUObject", "Engine", "InputCore"
+            });
 
         PrivateDependencyModuleNames.AddRange(
-            new string[] {
-           
+            new string[] {           
             "UnrealEd",
             "AssetTools",
             "AnimationDataController",
@@ -25,6 +25,7 @@ public class AnimBatchExporter : ModuleRules
             "SlateCore",
             "EditorFramework",
         });
+
         PrivateIncludePaths.Add("AnimBatchExporter/Private");
     }
 }

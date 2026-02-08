@@ -12,7 +12,7 @@ typedef TArray<TTuple<int32, int32, FString>> FAnimBatchFrameRangeArray;
 // Define the delegate type for the export callback
 DECLARE_DELEGATE_FourParams(FOnExportClicked, const FString&, const FString&, const FString&, const FAnimBatchFrameRangeArray&);
 
-/** ²Ëµ¥ÃüÁî¶¨Òå */
+/** èœå•å‘½ä»¤å®šä¹‰ */
 class FAnimBatchExporterCommands : public TCommands<FAnimBatchExporterCommands>
 {
 public:
@@ -29,7 +29,7 @@ public:
 	TSharedPtr<FUICommandInfo> OpenExporterWindow;
 };
 
-/** ²å¼şÖ÷Ä£¿é */
+/** æ’ä»¶ä¸»æ¨¡å— */
 class FAnimBatchExporterModule : public IModuleInterface
 {
 public:
@@ -39,15 +39,16 @@ public:
 private:
 	void RegisterMenus();
 	void OnOpenExporterWindow();
+	void CopyRawAnimationData(IAnimationDataController& TargetController, const IAnimationDataModel& SourceModel, int32 StartFrame,	 int32 EndFrame);
 
-	/** ÊµÏÖÅúÁ¿¶¯»­Æ¬¶Îµ¼³öºËĞÄº¯Êı */
+	/** å®ç°æ‰¹é‡åŠ¨ç”»ç‰‡æ®µå¯¼å‡ºæ ¸å¿ƒå‡½æ•° */
 	// Note: Removed 'const' from TArray to match delegate signature if needed, or keep consistent
 	//void BatchExportAnimClips(FString AnimPath, FString SkeletonPath, FString OutputFolder, TArray<TTuple<int32, int32, FString>> FrameRanges);
 	void BatchExportAnimClips(const FString& AnimPath, const FString& SkeletonPath, const FString& OutputFolder, const FAnimBatchFrameRangeArray& FrameRanges);
 	TSharedPtr<FUICommandList> PluginCommands;
 };
 
-/** Slateµ¯´°£¬ÓÃÓÚÊäÈë²ÎÊı */
+/** Slateå¼¹çª—ï¼Œç”¨äºè¾“å…¥å‚æ•° */
 class SAnimBatchExportDialog : public SCompoundWidget
 {
 public:
